@@ -1,0 +1,131 @@
+---
+title: "EDA"
+format: typst
+---
+
+## Libraries
+
+```{r}
+#| output: False
+library(tidyverse)
+library(patchwork)
+```
+
+## Load in Data
+
+```{r}
+kepler <- read_csv("data/Kepler.csv", comment = "#")
+
+kepler
+```
+
+## Data Structure
+
+```{r}
+glimpse(kepler)
+```
+
+```{r}
+#removing missing columns
+miss <- kepler |>
+  summarise(across(everything(), ~ mean(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "pct_missing") |>
+  arrange(desc(pct_missing))
+
+miss
+
+kepler <- kepler |> 
+  select(!c(koi_eccen_err1, koi_eccen_err2, koi_longp, koi_longp_err1, koi_longp_err2, koi_ingress, koi_ingress_err1, koi_ingress_err2, koi_sma_err1, koi_sma_err2, koi_incl_err1, koi_incl_err2, koi_teq_err1, koi_teq_err2, koi_model_dof, koi_model_chisq, koi_sage, koi_sage_err1, koi_sage_err2))
+```
+
+## Plots
+
+```{r}
+disp_tbl <- kepler |> count(koi_disposition) |> mutate(pct = n / sum(n))
+print(disp_tbl)
+
+disp_plot <- ggplot(disp_tbl, aes(x = as.factor(koi_disposition), y = n, fill = koi_disposition)) +
+  geom_col() +
+  labs(x = "KOI Disposition", y = "Count", title = "Counts of KOI Dispositions") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(face = "bold", size = 14, hjust = 0.5))
+
+disp_plot
+```
+
+```{r}
+# Heavily right-skewed variables are shown on a log10 axis
+log_vars <- c(koi_period = "Orbital period (days)",
+              koi_prad   = "Planet radius (Earth radii)",
+              koi_depth  = "Transit depth (ppm)",
+              koi_duration = "Transit duration (hours)",
+              koi_insol  = "Insolation flux (Earth = 1)",
+              koi_model_snr = "Transit model SNR")
+
+log_plots <- imap(log_vars, \(lab, v) {
+  kepler |>
+    filter(!is.na(.data[[v]]), .data[[v]] > 0) |>
+    ggplot(aes(.data[[v]])) +
+    geom_histogram(bins = 50, fill = "steelblue", colour = "white") +
+    scale_x_log10() +
+    labs(title = lab, x = NULL, y = "Count") +
+    theme_minimal()
+})
+p_log <- wrap_plots(log_plots, ncol = 3)
+
+p_log
+
+lin_vars <- c(koi_teq = "Equilibrium temp (K)",
+              koi_impact = "Impact parameter",
+              koi_steff = "Stellar Teff (K)",
+              koi_slogg = "Stellar log g",
+              koi_srad  = "Stellar radius (Solar)",
+              koi_kepmag = "Kepler magnitude")
+
+lin_plots <- imap(lin_vars, \(lab, v) {
+  kepler |>
+    filter(!is.na(.data[[v]])) |>
+    ggplot(aes(.data[[v]])) +
+    geom_histogram(bins = 50, fill = "darkorange", colour = "white") +
+    labs(title = lab, x = NULL, y = "Count") +
+    theme_minimal()
+})
+p_lin <- wrap_plots(lin_plots, ncol = 3)
+
+p_lin
+```
+
+## Summary Stats
+
+```{r}
+key_vars <- c(names(log_vars), names(lin_vars))
+kepler |>
+  select(all_of(key_vars)) |>
+  pivot_longer(everything(), names_to = "variable") |>
+  group_by(variable) |>
+  summarise(n = sum(!is.na(value)),
+            mean = mean(value, na.rm = TRUE),
+            sd = sd(value, na.rm = TRUE),
+            min = min(value, na.rm = TRUE),
+            q25 = quantile(value, .25, na.rm = TRUE),
+            median = median(value, na.rm = TRUE),
+            q75 = quantile(value, .75, na.rm = TRUE),
+            max = max(value, na.rm = TRUE),
+            skew = mean(((value - mean(value, na.rm = TRUE)) / sd(value, na.rm = TRUE))^3,
+                        na.rm = TRUE)) |>
+  print(n = Inf, width = Inf)
+```
+
+```{r}
+disp_cols <- c("CONFIRMED" = "#1b9e77", "CANDIDATE" = "#7570b3", "FALSE POSITIVE" = "#d95f02")
+
+p_sky <- ggplot(kepler, aes(ra, dec, colour = koi_disposition)) +
+  geom_point(alpha = 0.4, size = 0.8) +
+  scale_colour_manual(values = disp_cols) +
+  labs(title = "Sky positions of KOIs (Kepler field)", x = "RA (deg)", y = "Dec (deg)", colour = NULL) +
+  guides(colour = guide_legend(override.aes = list(alpha = 1, size = 3))) +
+  theme_minimal() 
+
+p_sky
+```
