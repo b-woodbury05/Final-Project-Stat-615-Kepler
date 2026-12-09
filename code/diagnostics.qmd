@@ -1,0 +1,91 @@
+---
+title: "diagnostics"
+format: html
+editor: visual
+---
+
+# Logistic Diagnostics
+
+```{r}
+library(car)
+library(dplyr)
+library(corrplot)
+library(GGally)
+
+```
+
+```{r}
+
+```
+
+## Multicollinearity
+
+```{r}
+vif_results <- vif(model)
+```
+
+### Visuals  
+
+```{r}
+kepler_model
+```
+
+Correlation matrix
+
+```{r}
+cor_matrix <- cor(kepler_model)
+
+corrplot(cor_matrix, method = "circle", type = "upper", tl.col = "black")
+
+
+
+```
+
+Scatter plot matrix
+
+```{r}
+pairs(kepler_model[, c(1, 1:6)], main = "scatter plot matrix for KOIs")
+pairs(kepler_model[, c(1, 7:13)], main = "scatter plot matrix for KOIs")
+
+```
+
+Variance-inflation factor
+
+```{r}
+#format results better
+vif_clean <- data.frame(
+  var = names(vif(model)),
+  vif = as.numeric(vif(model))
+)
+
+vif_clean
+```
+
+## Outlier Effects
+
+```{r}
+select_model <- glm(exoplanet ~ koi_period + koi_insol +  koi_slogg,
+             data = kepler_model,
+             family = binomial)
+```
+
+Finds outliers
+
+```{r}
+t = rstudent(select_model)
+
+alpha <- 0.05
+n <- length(t)
+
+
+which(abs(t) > qt( 1-alpha/2/n, n-3 ))
+```
+
+```{r}
+out <- influence.measures(select_model)
+
+out$infmat[c(329,  557, 1575, 3207, 329,  557, 1575, 3207 ), ]
+
+
+
+```
