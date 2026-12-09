@@ -21,5 +21,9 @@ kepler_red <- kepler_model |>
   select(-c("koi_insol", "koi_kepmag"))
 
 reduced_model <- glm(exoplanet ~ ., data=kepler_red, family=binomial)
-
 summary(reduced_model)
+
+null = glm(exoplanet ~ 1, data=kepler_red, family=binomial)
+full = glm(exoplanet ~., data=kepler_red, family=binomial)
+backward_model <- step(full, scope=list(lower=null, upper = full), direction = "backward")
+summary(backward_model)

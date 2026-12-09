@@ -4,8 +4,8 @@
 kepler_scaled <- kepler_model |>
   mutate(across(all_of(predictors), ~ as.numeric(scale(.x))))
 
-# Refit the full model 
-model_scaled <- glm(formula(full),
+# Refit the backward model 
+model_scaled <- glm(formula(backward_model),
                     data = kepler_scaled,
                     family = binomial)
 summary(model_scaled)
