@@ -41,11 +41,13 @@ kepler <- kepler |>
 ## Plots
 
 ```{r}
+disp_cols <- c("CONFIRMED" = "aquamarine3", "CANDIDATE" = "mediumpurple3", "FALSE POSITIVE" = "darkorange3")
+
 disp_tbl <- kepler |> count(koi_disposition) |> mutate(pct = n / sum(n))
 print(disp_tbl)
 
 disp_plot <- ggplot(disp_tbl, aes(x = as.factor(koi_disposition), y = n, fill = koi_disposition)) +
-  geom_col() +
+  geom_col(fill = disp_cols) +
   labs(x = "KOI Disposition", y = "Count", title = "Counts of KOI Dispositions") +
   theme_minimal() +
   theme(legend.position = "none",
@@ -118,14 +120,12 @@ kepler |>
 ```
 
 ```{r}
-disp_cols <- c("CONFIRMED" = "#1b9e77", "CANDIDATE" = "#7570b3", "FALSE POSITIVE" = "#d95f02")
-
 p_sky <- ggplot(kepler, aes(ra, dec, colour = koi_disposition)) +
   geom_point(alpha = 0.4, size = 0.8) +
   scale_colour_manual(values = disp_cols) +
   labs(title = "Sky positions of KOIs (Kepler field)", x = "RA (deg)", y = "Dec (deg)", colour = NULL) +
   guides(colour = guide_legend(override.aes = list(alpha = 1, size = 3))) +
-  theme_minimal() 
+  theme_minima
 
 p_sky
 ```

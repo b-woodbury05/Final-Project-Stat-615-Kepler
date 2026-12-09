@@ -16,14 +16,31 @@ kepler_model <- kepler |>
   mutate(planet = as.integer(koi_disposition == "CONFIRMED"))
 
 # Choose Variables
-predictors <- c("koi_period", "koi_duration", "koi_depth", "koi_impact",
-            "koi_model_snr", "koi_prad", "koi_teq", "koi_insol",
-            "koi_steff", "koi_slogg", "koi_srad", "koi_kepmag")
+log_vars_dict <- c(koi_period = "Orbital period (days)",
+              koi_prad   = "Planet radius (Earth radii)",
+              koi_depth  = "Transit depth (ppm)",
+              koi_duration = "Transit duration (hours)",
+              koi_insol  = "Insolation flux (Earth = 1)",
+              koi_model_snr = "Transit model SNR")
+
+lin_vars_dict <- c(koi_teq = "Equilibrium temp (K)",
+              koi_impact = "Impact parameter",
+              koi_steff = "Stellar Teff (K)",
+              koi_slogg = "Stellar log g",
+              koi_srad  = "Stellar radius (Solar)",
+              koi_kepmag = "Kepler magnitude")
+
+log_vars <- names(log_vars_dict)
+lin_vars <- names(lin_vars_dict)
+
+predictors <- c(log_vars, lin_vars)
 
 kepler_model <- kepler_model |> 
   select(all_of(c(predictors, "koi_disposition"))) |> 
   # Removed NA, none of the models had more than 1% NAs so it was safe to just drop
-  drop_na()
+  drop_na() |> 
+  filter(koi_model_snr > 0) |> 
+  mutate(across(all_of(log_vars), log))
 
 
 # Outcome variable: exoplanet. 
@@ -33,3 +50,4 @@ kepler_model <- kepler_model |>
   filter(koi_disposition %in% c("CONFIRMED", "FALSE POSITIVE")) |> 
   mutate(exoplanet = ifelse(koi_disposition == "CONFIRMED", 1, 0)) |> 
   select(-"koi_disposition")
+
