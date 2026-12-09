@@ -16,3 +16,5 @@ full = glm(exoplanet ~., data=kepler_model)
 step(null, scope=list(lower=null, upper = full), direction = "forward")
 
 step(null, scope=list(lower=null, upper = full), direction = "backward")
+
+step(null, scope=formula(full), direction = "both")
