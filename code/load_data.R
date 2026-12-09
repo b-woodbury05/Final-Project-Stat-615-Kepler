@@ -1,2 +1,8 @@
-kepler <- read.csv("raw/Kepler.csv")
 
+# Load Data
+kepler <- read.csv("data/Kepler.csv")
+
+
+# Load Libraries 
+library(car)
+library(tidyverse)
