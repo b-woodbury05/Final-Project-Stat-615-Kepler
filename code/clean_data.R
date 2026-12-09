@@ -24,3 +24,12 @@ kepler_model <- kepler_model |>
   select(all_of(c(predictors, "koi_disposition"))) |> 
   # Removed NA, none of the models had more than 1% NAs so it was safe to just drop
   drop_na()
+
+
+# Outcome variable: exoplanet. 
+# 0 = False Positive
+# 1 = Confirmed
+kepler_model <- kepler_model |> 
+  filter(koi_disposition %in% c("CONFIRMED", "FALSE POSITIVE")) |> 
+  mutate(exoplanet = ifelse(koi_disposition == "CONFIRMED", 1, 0)) |> 
+  select(-"koi_disposition")
