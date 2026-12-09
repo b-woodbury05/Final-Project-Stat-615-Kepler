@@ -5,7 +5,7 @@ kepler_scaled <- kepler_model |>
   mutate(across(all_of(predictors), ~ as.numeric(scale(.x))))
 
 # Refit the full model 
-model_scaled <- glm(formula(best_model),
+model_scaled <- glm(formula(full),
                     data = kepler_scaled,
                     family = binomial)
 summary(model_scaled)
