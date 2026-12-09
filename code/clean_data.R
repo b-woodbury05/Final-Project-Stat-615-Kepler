@@ -22,4 +22,5 @@ predictors <- c("koi_period", "koi_duration", "koi_depth", "koi_impact",
 
 kepler_model <- kepler_model |> 
   select(all_of(c(predictors, "koi_disposition"))) |> 
+  # Removed NA, none of the models had more than 1% NAs so it was safe to just drop
   drop_na()
