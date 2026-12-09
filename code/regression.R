@@ -6,10 +6,11 @@ full = glm(exoplanet ~., data=kepler_model, family=binomial)
 
 forward_model<- step(null, scope=list(lower=null, upper = full), direction = "forward")
 
-backward_model <- step(null, scope=list(lower=null, upper = full), direction = "backward")
+backward_model <- step(full, scope=list(lower=null, upper = full), direction = "backward")
 
 best_model <- step(null, scope=formula(full), direction = "both")
 
+summary(null)
 summary(full)
 summary(best_model)
 summary(forward_model)
