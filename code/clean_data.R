@@ -28,7 +28,7 @@ lin_vars <- names(lin_vars_dict)
 
 predictors <- c(log_vars, lin_vars)
 
-kepler_model <- kepler_model |> 
+kepler_model <- kepler |> 
   select(all_of(c(predictors, "koi_disposition"))) |> 
   # Removed NA, none of the models had more than 1% NAs so it was safe to just drop
   drop_na() |> 
