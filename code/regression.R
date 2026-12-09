@@ -10,11 +10,11 @@ model <- glm(exoplanet ~ koi_period + koi_duration + koi_depth +
 summary(model)
 
 # Model Selection - Sequential Search 
-null = glm(exoplanet ~ 1, data=kepler_model)
-full = glm(exoplanet ~., data=kepler_model)
+null = glm(exoplanet ~ 1, data=kepler_model, family=binomial)
+full = glm(exoplanet ~., data=kepler_model, family=binomial)
 
 step(null, scope=list(lower=null, upper = full), direction = "forward")
 
 step(null, scope=list(lower=null, upper = full), direction = "backward")
 
-step(null, scope=formula(full), direction = "both")
+best_model <- step(null, scope=formula(full), direction = "both")
